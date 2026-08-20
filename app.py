@@ -1,16 +1,8 @@
-from flask import (
-    Flask,
-    render_template,
-    request,
-    redirect,
-    flash,
-    session,
-    make_response
-)
-
+from flask import Flask, render_template, request, redirect, flash, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import or_
-
+from dotenv import load_dotenv
+import os
 from urllib.parse import quote_plus
 
 
@@ -19,26 +11,19 @@ app = Flask(__name__)
 app.secret_key = 'secret123'
 
 
-# MySQL password
-password = quote_plus('REMOVED_PASSWORD')
+# Load environment variables
+load_dotenv()
 
+password = quote_plus(os.getenv('MYSQL_PASSWORD'))
 
-# Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = (
     f'mysql+mysqlconnector://root:{password}@localhost/employee_portal'
 )
 
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-
-# Initialize database
 db = SQLAlchemy(app)
 
 
-# --------------------------------------------------
-# User Model
-# --------------------------------------------------
-
+# User model
 class User(db.Model):
 
     id = db.Column(
@@ -58,10 +43,7 @@ class User(db.Model):
     )
 
 
-# --------------------------------------------------
-# Employee Model
-# --------------------------------------------------
-
+# Employee model
 class Employee(db.Model):
 
     id = db.Column(
@@ -86,10 +68,7 @@ class Employee(db.Model):
     )
 
 
-# --------------------------------------------------
 # Login
-# --------------------------------------------------
-
 @app.route('/login', methods=['GET', 'POST'])
 def login():
 
@@ -116,56 +95,27 @@ def login():
                 'danger'
             )
 
-    response = make_response(
-        render_template('login.html')
-    )
-
-    # Prevent browser from caching login page
-    response.headers['Cache-Control'] = (
-        'no-cache, no-store, must-revalidate'
-    )
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-
-    return response
+    return render_template('login.html')
 
 
-# --------------------------------------------------
 # Logout
-# --------------------------------------------------
-
 @app.route('/logout')
 def logout():
 
-    # Clear login session
     session.clear()
 
-    response = redirect('/login')
-
-    # Prevent browser from showing old cached page
-    response.headers['Cache-Control'] = (
-        'no-cache, no-store, must-revalidate'
-    )
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-
-    return response
+    return redirect('/login')
 
 
-# --------------------------------------------------
-# Home Page
-# --------------------------------------------------
-
+# Home page
 @app.route('/')
 def home():
 
-    # Check whether user is logged in
     if 'user_id' not in session:
         return redirect('/login')
 
     search = request.args.get('search', '')
 
-    # Search employees
     if search:
 
         employees = Employee.query.filter(
@@ -180,29 +130,14 @@ def home():
 
         employees = Employee.query.all()
 
-    response = make_response(
-        render_template(
-            'index.html',
-            employees=employees,
-            search=search
-        )
+    return render_template(
+        'index.html',
+        employees=employees,
+        search=search
     )
 
-    # IMPORTANT:
-    # Do not allow browser to cache employee page
-    response.headers['Cache-Control'] = (
-        'no-cache, no-store, must-revalidate'
-    )
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
 
-    return response
-
-
-# --------------------------------------------------
-# Add Employee
-# --------------------------------------------------
-
+# Add employee
 @app.route('/add_employee', methods=['POST'])
 def add_employee():
 
@@ -230,10 +165,7 @@ def add_employee():
     return redirect('/')
 
 
-# --------------------------------------------------
-# Edit Employee
-# --------------------------------------------------
-
+# Edit employee
 @app.route('/edit_employee/<int:id>')
 def edit_employee(id):
 
@@ -242,27 +174,13 @@ def edit_employee(id):
 
     employee = Employee.query.get_or_404(id)
 
-    response = make_response(
-        render_template(
-            'edit_employee.html',
-            employee=employee
-        )
+    return render_template(
+        'edit_employee.html',
+        employee=employee
     )
 
-    # Prevent browser caching
-    response.headers['Cache-Control'] = (
-        'no-cache, no-store, must-revalidate'
-    )
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
 
-    return response
-
-
-# --------------------------------------------------
-# Update Employee
-# --------------------------------------------------
-
+# Update employee
 @app.route('/update_employee/<int:id>', methods=['POST'])
 def update_employee(id):
 
@@ -285,10 +203,7 @@ def update_employee(id):
     return redirect('/')
 
 
-# --------------------------------------------------
-# Delete Employee
-# --------------------------------------------------
-
+# Delete employee
 @app.route('/delete_employee/<int:id>', methods=['POST'])
 def delete_employee(id):
 
@@ -308,15 +223,13 @@ def delete_employee(id):
     return redirect('/')
 
 
-# --------------------------------------------------
-# Create Database Tables
-# --------------------------------------------------
+# Create database tables
+# Create admin user if it doesn't exist
 
 with app.app_context():
 
     db.create_all()
 
-    # Create default admin user
     user = User.query.filter_by(
         username='admin'
     ).first()
@@ -333,10 +246,6 @@ with app.app_context():
 
         print('Admin user created!')
 
-
-# --------------------------------------------------
-# Run Flask Application
-# --------------------------------------------------
 
 if __name__ == '__main__':
 
