@@ -5,16 +5,44 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Prevent browser caching -->
+
+    <meta
+        http-equiv="Cache-Control"
+        content="no-cache, no-store, must-revalidate"
+    >
+
+    <meta
+        http-equiv="Pragma"
+        content="no-cache"
+    >
+
+    <meta
+        http-equiv="Expires"
+        content="0"
+    >
+
 
     <title>
+
         {% block title %}
+
         Employee Management
+
         {% endblock %}
+
     </title>
 
+
     <!-- Bootstrap CSS -->
+
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -22,16 +50,23 @@
 
 </head>
 
+
 <body>
 
+
     <!-- Navbar -->
+
     <nav class="navbar navbar-dark bg-dark">
 
         <div class="container">
 
+
             <!-- Website Name -->
-            <a class="navbar-brand"
-               href="{{ url_for('home') }}">
+
+            <a
+                class="navbar-brand"
+                href="{{ url_for('home') }}"
+            >
 
                 Employee Management
 
@@ -39,6 +74,7 @@
 
 
             <!-- Logged-in User -->
+
             {% if session.get('user_id') %}
 
                 <div class="d-flex align-items-center">
@@ -51,8 +87,10 @@
                     </span>
 
 
-                    <a href="{{ url_for('logout') }}"
-                       class="btn btn-danger">
+                    <a
+                        href="{{ url_for('logout') }}"
+                        class="btn btn-danger"
+                    >
 
                         Logout
 
@@ -79,14 +117,20 @@
 
                 {% for category, message in messages %}
 
-                    <div class="alert alert-{{ category }} alert-dismissible fade show"
-                         role="alert">
+                    <div
+                        class="alert alert-{{ category }} alert-dismissible fade show"
+                        role="alert"
+                    >
 
                         {{ message }}
 
-                        <button type="button"
-                                class="btn-close"
-                                data-bs-dismiss="alert">
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                        >
+
                         </button>
 
                     </div>
@@ -110,8 +154,20 @@
     <!-- Bootstrap JS -->
 
     <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    >
     </script>
+
+    <script>
+    window.addEventListener('pageshow', function (event) {
+
+        if (event.persisted) {
+            window.location.reload();
+        }
+
+    });
+</script>
+
 
 </body>
 

@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 
+
 {% block title %}
+
 Edit Employee
+
 {% endblock %}
+
 
 {% block content %}
 
@@ -13,23 +17,32 @@ Edit Employee
         <div class="col-md-7">
 
             <h1 class="text-center mb-4">
+
                 Edit Employee
+
             </h1>
 
-            <form method="POST"
-                  action="{{ url_for('update_employee', id=employee.id) }}">
+
+            <form
+                method="POST"
+                action="{{ url_for('update_employee', id=employee.id) }}"
+            >
 
                 <div class="mb-3">
 
                     <label class="form-label">
+
                         Name
+
                     </label>
 
-                    <input type="text"
-                           name="name"
-                           class="form-control"
-                           value="{{ employee.name }}"
-                           required>
+                    <input
+                        type="text"
+                        name="name"
+                        class="form-control"
+                        value="{{ employee.name }}"
+                        required
+                    >
 
                 </div>
 
@@ -37,14 +50,18 @@ Edit Employee
                 <div class="mb-3">
 
                     <label class="form-label">
+
                         Email
+
                     </label>
 
-                    <input type="email"
-                           name="email"
-                           class="form-control"
-                           value="{{ employee.email }}"
-                           required>
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        value="{{ employee.email }}"
+                        required
+                    >
 
                 </div>
 
@@ -52,28 +69,34 @@ Edit Employee
                 <div class="mb-3">
 
                     <label class="form-label">
+
                         Department
+
                     </label>
 
-                    <input type="text"
-                           name="department"
-                           class="form-control"
-                           value="{{ employee.department }}"
-                           required>
+                    <input
+                        type="text"
+                        name="department"
+                        class="form-control"
+                        value="{{ employee.department }}"
+                        required
+                    >
 
                 </div>
 
 
-                <button type="submit"
-                        class="btn btn-success">
+                <button
+                    type="submit"
+                    class="btn btn-success">
 
                     Update Employee
 
                 </button>
 
 
-                <a href="{{ url_for('home') }}"
-                   class="btn btn-secondary">
+                <a
+                    href="{{ url_for('home') }}"
+                    class="btn btn-secondary">
 
                     Cancel
 

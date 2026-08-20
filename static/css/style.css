@@ -1,7 +1,21 @@
 body {
+
     font-family: Arial, sans-serif;
+
 }
 
+
 .container {
+
     max-width: 900px;
+
 }
+
+
+.special {
+
+    color: red;
+
+    font-size: 18pt;
+
+} 
