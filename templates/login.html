@@ -22,56 +22,127 @@ Login
             </h1>
 
 
-            <form method="POST"
-                  action="{{ url_for('login') }}">
+            <form id="loginForm">
 
-                <div class="mb-3">
+    <div class="mb-3">
 
-                    <label class="form-label">
+        <label class="form-label">
+            Username
+        </label>
 
-                        Username
+        <input
+            type="text"
+            id="username"
+            class="form-control"
+            placeholder="Enter username"
+            required
+        >
 
-                    </label>
-
-                    <input
-                        type="text"
-                        name="username"
-                        class="form-control"
-                        placeholder="Enter username"
-                        required
-                    >
-
-                </div>
+    </div>
 
 
-                <div class="mb-3">
+    <div class="mb-3">
 
-                    <label class="form-label">
+        <label class="form-label">
+            Password
+        </label>
 
-                        Password
+        <input
+            type="password"
+            id="password"
+            class="form-control"
+            placeholder="Enter password"
+            required
+        >
 
-                    </label>
-
-                    <input
-                        type="password"
-                        name="password"
-                        class="form-control"
-                        placeholder="Enter password"
-                        required
-                    >
-
-                </div>
+    </div>
 
 
-                <button
-                    type="submit"
-                    class="btn btn-primary w-100">
+    <button
+        type="submit"
+        class="btn btn-primary w-100">
 
-                    Login
+        Login
 
-                </button>
+    </button>
 
-            </form>
+</form>
+
+
+<div id="loginMessage" class="mt-3"></div>
+
+
+<script>
+
+document.getElementById('loginForm').addEventListener(
+    'submit',
+    async function(event) {
+
+        event.preventDefault();
+
+        const username =
+            document.getElementById('username').value;
+
+        const password =
+            document.getElementById('password').value;
+
+
+        const response = await fetch('/api/login', {
+
+            method: 'POST',
+
+            headers: {
+
+                'Content-Type': 'application/json'
+
+            },
+
+            body: JSON.stringify({
+
+                username: username,
+                password: password
+
+            })
+
+        });
+
+
+        const data = await response.json();
+
+
+        if (response.ok) {
+
+            localStorage.setItem(
+                'access_token',
+                data.access_token
+            );
+
+            document.getElementById('loginMessage').innerHTML =
+                '<div class="alert alert-success">' +
+                'Login successful!' +
+                '</div>';
+
+
+            setTimeout(function() {
+
+                window.location.href = '/';
+
+            }, 500);
+
+        } else {
+
+            document.getElementById('loginMessage').innerHTML =
+                '<div class="alert alert-danger">' +
+                data.message +
+                '</div>';
+
+        }
+
+    }
+
+);
+
+</script>
 
         </div>
 

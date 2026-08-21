@@ -23,10 +23,8 @@ Edit Employee
             </h1>
 
 
-            <form
-                method="POST"
-                action="{{ url_for('update_employee', id=employee.id) }}"
-            >
+            <form id="editEmployeeForm">
+
 
                 <div class="mb-3">
 
@@ -38,7 +36,7 @@ Edit Employee
 
                     <input
                         type="text"
-                        name="name"
+                        id="employeeName"
                         class="form-control"
                         value="{{ employee.name }}"
                         required
@@ -57,7 +55,7 @@ Edit Employee
 
                     <input
                         type="email"
-                        name="email"
+                        id="employeeEmail"
                         class="form-control"
                         value="{{ employee.email }}"
                         required
@@ -76,7 +74,7 @@ Edit Employee
 
                     <input
                         type="text"
-                        name="department"
+                        id="employeeDepartment"
                         class="form-control"
                         value="{{ employee.department }}"
                         required
@@ -102,12 +100,140 @@ Edit Employee
 
                 </a>
 
+
             </form>
+
+
+            <div
+                id="editEmployeeMessage"
+                class="mt-3">
+            </div>
+
 
         </div>
 
     </div>
 
 </div>
+
+
+<script>
+
+document.getElementById(
+    'editEmployeeForm'
+).addEventListener(
+    'submit',
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const token =
+            localStorage.getItem('access_token');
+
+
+        if (!token) {
+
+            document.getElementById(
+                'editEmployeeMessage'
+            ).innerHTML =
+                '<div class="alert alert-danger">' +
+                'JWT token not found. Please login again.' +
+                '</div>';
+
+            return;
+
+        }
+
+
+        const name =
+            document.getElementById(
+                'employeeName'
+            ).value;
+
+
+        const email =
+            document.getElementById(
+                'employeeEmail'
+            ).value;
+
+
+        const department =
+            document.getElementById(
+                'employeeDepartment'
+            ).value;
+
+
+        const response = await fetch(
+            '/api/employees/{{ employee.id }}',
+            {
+
+                method: 'PUT',
+
+                headers: {
+
+                    'Content-Type':
+                        'application/json',
+
+                    'Authorization':
+                        'Bearer ' + token
+
+                },
+
+                body: JSON.stringify({
+
+                    name: name,
+
+                    email: email,
+
+                    department: department
+
+                })
+
+            }
+        );
+
+
+        const data =
+            await response.json();
+
+
+        if (response.ok) {
+
+            document.getElementById(
+                'editEmployeeMessage'
+            ).innerHTML =
+                '<div class="alert alert-success">' +
+                data.message +
+                '</div>';
+
+
+            setTimeout(
+                function() {
+
+                    window.location.href = '/';
+
+                },
+                800
+            );
+
+
+        } else {
+
+            document.getElementById(
+                'editEmployeeMessage'
+            ).innerHTML =
+                '<div class="alert alert-danger">' +
+                (data.message || data.msg) +
+                '</div>';
+
+        }
+
+    }
+
+);
+
+</script>
+
 
 {% endblock %}
